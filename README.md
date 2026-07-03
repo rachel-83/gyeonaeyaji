@@ -17,7 +17,9 @@ npm run dev
 
 Claude Code가 실행 중인 환경에 `gh`/`netlify` CLI가 없고 Supabase에 대한 쓰기 권한 키(service role)도 없어, 아래 3가지는 사용자가 직접 진행해야 합니다.
 
-1. **DB 스키마 적용**: [`supabase/migrations/0001_init_schema.sql`](./supabase/migrations/0001_init_schema.sql) 내용을 Supabase 대시보드 → SQL Editor에 붙여넣고 실행하세요. (테이블 생성 + RLS 정책까지 한 번에 적용됩니다.)
+1. **DB 스키마 적용**: `supabase/migrations/` 아래 SQL 파일들을 번호 순서대로 Supabase 대시보드 → SQL Editor에 붙여넣고 실행하세요.
+   - [`0001_init_schema.sql`](./supabase/migrations/0001_init_schema.sql): 전 테이블 + RLS 정책
+   - [`0002_meal_photos_storage.sql`](./supabase/migrations/0002_meal_photos_storage.sql): 음식 사진용 Storage 버킷(`meal-photos`) + RLS (F9)
 2. **GitHub 원격 저장소 연결**: GitHub에서 새 저장소를 만든 뒤,
    ```bash
    git remote add origin <저장소 URL>
@@ -31,5 +33,7 @@ Claude Code가 실행 중인 환경에 `gh`/`netlify` CLI가 없고 Supabase에 
 - UI 문자열은 `src/strings/strings.ko.ts`에서만 관리한다.
 - 색상 등 디자인 값은 `src/styles/index.css`의 `@theme` 토큰만 사용한다. 임의 하드코딩 금지.
 
-## 다음 스프린트 (S1)
-F1 증상 기록 + F3 약/연고/영양제 + F12 홈 대시보드. (PRD §8 로드맵 참고)
+## 진행 상황
+- S0 환경 구축, S1 인증+F1+F3+F12, S2 F6+F7 완료
+- S3 진행 중: F2 타임라인 + F9 음식 사진 (F8 날씨는 외부 API 키 필요로 다음 세션으로 미룸)
+- F5 복약 알림(웹푸시)은 VAPID/Edge Function/pg_cron 배포가 필요해 별도 세션 예정

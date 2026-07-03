@@ -31,6 +31,22 @@ export async function createSymptom(input: {
   if (error) throw error
 }
 
+export async function listSymptomsForMonth(year: number, month: number): Promise<SymptomEpisode[]> {
+  const monthStart = `${year}-${String(month).padStart(2, '0')}-01`
+  const lastDay = new Date(year, month, 0).getDate()
+  const monthEnd = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+
+  const { data, error } = await supabase
+    .from('symptom_episode')
+    .select('*')
+    .lte('started_at', monthEnd)
+    .or(`ended_at.is.null,ended_at.gte.${monthStart}`)
+    .order('started_at', { ascending: true })
+
+  if (error) throw error
+  return data
+}
+
 export async function endSymptom(id: string) {
   const today = new Date().toISOString().slice(0, 10)
   const { error } = await supabase.from('symptom_episode').update({ ended_at: today }).eq('id', id)
