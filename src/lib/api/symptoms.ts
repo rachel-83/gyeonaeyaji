@@ -1,0 +1,38 @@
+import { supabase } from '../supabaseClient'
+
+export interface SymptomEpisode {
+  id: string
+  body_part: string
+  symptom_type: string
+  severity: number
+  started_at: string
+  ended_at: string | null
+  notes: string | null
+}
+
+export async function listOpenSymptoms(): Promise<SymptomEpisode[]> {
+  const { data, error } = await supabase
+    .from('symptom_episode')
+    .select('*')
+    .is('ended_at', null)
+    .order('started_at', { ascending: true })
+
+  if (error) throw error
+  return data
+}
+
+export async function createSymptom(input: {
+  body_part: string
+  symptom_type: string
+  severity: number
+  started_at: string
+}) {
+  const { error } = await supabase.from('symptom_episode').insert(input)
+  if (error) throw error
+}
+
+export async function endSymptom(id: string) {
+  const today = new Date().toISOString().slice(0, 10)
+  const { error } = await supabase.from('symptom_episode').update({ ended_at: today }).eq('id', id)
+  if (error) throw error
+}
