@@ -15,6 +15,7 @@ import {
 import { getLatestSleep, type SleepLog } from '../lib/api/sleep'
 import { getTodayMood, type MoodLog } from '../lib/api/mood'
 import { listTodayMeals, type MealLogWithUrl } from '../lib/api/meals'
+import { listWeatherFor, type WeatherSnapshot } from '../lib/api/weather'
 
 const MEAL_TYPE_LABEL: Record<string, string> = {
   breakfast: strings.meal.mealTypeBreakfast,
@@ -47,6 +48,7 @@ export function HomePage() {
   const [latestSleep, setLatestSleep] = useState<SleepLog | null>(null)
   const [todayMood, setTodayMood] = useState<MoodLog | null>(null)
   const [todayMeals, setTodayMeals] = useState<MealLogWithUrl[]>([])
+  const [symptomWeather, setSymptomWeather] = useState<Record<string, WeatherSnapshot>>({})
   const [loading, setLoading] = useState(true)
 
   async function refresh() {
@@ -65,6 +67,7 @@ export function HomePage() {
     setLatestSleep(sleep)
     setTodayMood(mood)
     setTodayMeals(meals)
+    setSymptomWeather(await listWeatherFor('symptom_episode', s.map((ep) => ep.id)))
     setLoading(false)
   }
 
@@ -123,6 +126,11 @@ export function HomePage() {
                 <p className="text-sm text-text-muted">
                   {strings.home.dayCount(daysSince(s.started_at))} · 강도 {s.severity}
                 </p>
+                {symptomWeather[s.id]?.temperature != null && symptomWeather[s.id]?.humidity != null && (
+                  <p className="text-xs text-text-muted">
+                    {strings.home.weatherLabel(symptomWeather[s.id].temperature!, symptomWeather[s.id].humidity!)}
+                  </p>
+                )}
               </div>
               <button
                 type="button"

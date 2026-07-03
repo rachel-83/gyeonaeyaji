@@ -26,9 +26,10 @@ export async function createSymptom(input: {
   symptom_type: string
   severity: number
   started_at: string
-}) {
-  const { error } = await supabase.from('symptom_episode').insert(input)
+}): Promise<string> {
+  const { data, error } = await supabase.from('symptom_episode').insert(input).select('id').single()
   if (error) throw error
+  return data.id
 }
 
 export async function listSymptomsForMonth(year: number, month: number): Promise<SymptomEpisode[]> {

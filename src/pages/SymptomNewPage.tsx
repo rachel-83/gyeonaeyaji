@@ -6,6 +6,7 @@ import { BodyPartGrid } from '../components/BodyPartGrid'
 import { ButtonGrid } from '../components/ButtonGrid'
 import { SeverityPicker } from '../components/SeverityPicker'
 import { createSymptom } from '../lib/api/symptoms'
+import { captureWeatherFor } from '../lib/api/weather'
 
 const SYMPTOM_TYPES = [
   '통증',
@@ -41,7 +42,13 @@ export function SymptomNewPage() {
     setError(null)
     try {
       const resolvedType = symptomType === '기타' ? otherType.trim() || '기타' : symptomType
-      await createSymptom({ body_part: bodyPart, symptom_type: resolvedType, severity, started_at: startedAt })
+      const id = await createSymptom({
+        body_part: bodyPart,
+        symptom_type: resolvedType,
+        severity,
+        started_at: startedAt,
+      })
+      captureWeatherFor('symptom_episode', id) // 배경 수집 — 완료를 기다리지 않는다
       navigate('/')
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))

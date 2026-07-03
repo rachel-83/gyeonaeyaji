@@ -95,6 +95,7 @@ export const strings = {
     todayMeals: '오늘 식사',
     noMealsYet: '아직 오늘 식사 기록이 없어요.',
     viewTimeline: '타임라인 보기',
+    weatherLabel: (temp: number, humidity: number) => `🌡️ ${Math.round(temp)}°C · 습도 ${Math.round(humidity)}%`,
     noMedications: '등록된 약이 없어요.',
     doseDone: '복용 완료',
     doseTaken: '복용함',
