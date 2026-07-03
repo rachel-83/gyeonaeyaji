@@ -12,6 +12,10 @@ import {
   type Medication,
   type DoseLog,
 } from '../lib/api/medications'
+import { getLatestSleep, type SleepLog } from '../lib/api/sleep'
+import { getTodayMood, type MoodLog } from '../lib/api/mood'
+
+const MOOD_EMOJIS = ['😞', '😕', '😐', '🙂', '😄']
 
 function daysSince(startedAt: string) {
   const start = new Date(startedAt + 'T00:00:00')
@@ -20,19 +24,36 @@ function daysSince(startedAt: string) {
   return Math.max(diffDays + 1, 1)
 }
 
+function sleepDuration(sleep: SleepLog) {
+  if (!sleep.bedtime || !sleep.wake_time) return null
+  const ms = new Date(sleep.wake_time).getTime() - new Date(sleep.bedtime).getTime()
+  const totalMinutes = Math.round(ms / 60000)
+  return { hours: Math.floor(totalMinutes / 60), minutes: totalMinutes % 60 }
+}
+
 export function HomePage() {
   const { signOut } = useAuth()
   const [symptoms, setSymptoms] = useState<SymptomEpisode[]>([])
   const [medications, setMedications] = useState<Medication[]>([])
   const [todayDoses, setTodayDoses] = useState<DoseLog[]>([])
+  const [latestSleep, setLatestSleep] = useState<SleepLog | null>(null)
+  const [todayMood, setTodayMood] = useState<MoodLog | null>(null)
   const [loading, setLoading] = useState(true)
 
   async function refresh() {
     setLoading(true)
-    const [s, m, d] = await Promise.all([listOpenSymptoms(), listMedications(), listTodayDoses()])
+    const [s, m, d, sleep, mood] = await Promise.all([
+      listOpenSymptoms(),
+      listMedications(),
+      listTodayDoses(),
+      getLatestSleep(),
+      getTodayMood(),
+    ])
     setSymptoms(s)
     setMedications(m)
     setTodayDoses(d)
+    setLatestSleep(sleep)
+    setTodayMood(mood)
     setLoading(false)
   }
 
@@ -55,7 +76,8 @@ export function HomePage() {
     refresh()
   }
 
-  const hasAnyData = symptoms.length > 0 || medications.length > 0
+  const hasAnyData = symptoms.length > 0 || medications.length > 0 || latestSleep || todayMood
+  const duration = latestSleep ? sleepDuration(latestSleep) : null
 
   return (
     <main className="min-h-screen flex flex-col gap-4 px-5 py-6">
@@ -120,6 +142,35 @@ export function HomePage() {
         </section>
       )}
 
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-text-secondary">{strings.home.sleepSummary}</h2>
+        <Card>
+          {latestSleep && duration ? (
+            <p className="text-text-primary">
+              {strings.home.sleepHours(duration.hours, duration.minutes)}
+              <span className="ml-2 text-sm text-text-muted">({latestSleep.sleep_date})</span>
+            </p>
+          ) : (
+            <p className="text-text-secondary">{strings.home.noSleepYet}</p>
+          )}
+        </Card>
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h2 className="text-sm font-semibold text-text-secondary">{strings.home.moodSummary}</h2>
+        <Card>
+          {todayMood ? (
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">{MOOD_EMOJIS[todayMood.mood_score - 1]}</span>
+              {todayMood.stress && <span className="text-sm text-danger-500">{strings.home.stressYes}</span>}
+              {todayMood.memo && <span className="text-sm text-text-muted">{todayMood.memo}</span>}
+            </div>
+          ) : (
+            <p className="text-text-secondary">{strings.home.noMoodYet}</p>
+          )}
+        </Card>
+      </section>
+
       <div className="mt-auto flex flex-col gap-3">
         <Link
           to="/symptoms/new"
@@ -132,6 +183,18 @@ export function HomePage() {
           className="rounded-pill bg-accent-500 px-4 py-3 text-center text-base font-semibold text-white"
         >
           {strings.home.addMedication}
+        </Link>
+        <Link
+          to="/sleep/new"
+          className="rounded-pill bg-primary-300 px-4 py-3 text-center text-base font-semibold text-white"
+        >
+          {strings.home.addSleep}
+        </Link>
+        <Link
+          to="/mood/new"
+          className="rounded-pill bg-accent-300 px-4 py-3 text-center text-base font-semibold text-white"
+        >
+          {strings.home.addMood}
         </Link>
       </div>
 

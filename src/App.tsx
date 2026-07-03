@@ -5,6 +5,8 @@ import { LoginPage } from './pages/LoginPage'
 import { HomePage } from './pages/HomePage'
 import { SymptomNewPage } from './pages/SymptomNewPage'
 import { MedicationNewPage } from './pages/MedicationNewPage'
+import { SleepNewPage } from './pages/SleepNewPage'
+import { MoodNewPage } from './pages/MoodNewPage'
 
 function App() {
   return (
@@ -33,6 +35,22 @@ function App() {
             element={
               <ProtectedRoute>
                 <MedicationNewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/sleep/new"
+            element={
+              <ProtectedRoute>
+                <SleepNewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/mood/new"
+            element={
+              <ProtectedRoute>
+                <MoodNewPage />
               </ProtectedRoute>
             }
           />
