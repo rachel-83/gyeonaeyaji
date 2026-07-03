@@ -34,6 +34,6 @@ Claude Code가 실행 중인 환경에 `gh`/`netlify` CLI가 없고 Supabase에 
 - 색상 등 디자인 값은 `src/styles/index.css`의 `@theme` 토큰만 사용한다. 임의 하드코딩 금지.
 
 ## 진행 상황
-- S0 환경 구축, S1 인증+F1+F3+F12, S2 F6+F7 완료
-- S3 진행 중: F2 타임라인 + F9 음식 사진 (F8 날씨는 외부 API 키 필요로 다음 세션으로 미룸)
+- S0 환경 구축, S1 인증+F1+F3+F12, S2 F6+F7, S3 F2+F9+F8 완료
 - F5 복약 알림(웹푸시)은 VAPID/Edge Function/pg_cron 배포가 필요해 별도 세션 예정
+- F8 날씨는 Open-Meteo(API 키 불필요)로 구현. 개발 샌드박스 네트워크가 `api.open-meteo.com`(날씨 예보)을 막고 있어 기온/습도/기압은 이 환경에서 미확인 상태 — 실제 배포 환경/기기에서 확인 필요 (`air-quality-api.open-meteo.com`은 정상 확인됨)
