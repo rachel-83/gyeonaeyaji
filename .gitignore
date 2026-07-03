@@ -1,0 +1,21 @@
+node_modules
+dist
+dist-ssr
+.env
+*.local
+
+# editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# PWA generated files
+dev-dist
+
+# TypeScript build info
+*.tsbuildinfo
