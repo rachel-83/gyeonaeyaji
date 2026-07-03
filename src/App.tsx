@@ -1,31 +1,44 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './lib/supabaseClient'
-import { strings } from './strings/strings.ko'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { AuthProvider } from './context/AuthContext'
+import { ProtectedRoute } from './routes/ProtectedRoute'
+import { LoginPage } from './pages/LoginPage'
+import { HomePage } from './pages/HomePage'
+import { SymptomNewPage } from './pages/SymptomNewPage'
+import { MedicationNewPage } from './pages/MedicationNewPage'
 
 function App() {
-  const [supabaseStatus, setSupabaseStatus] = useState<'checking' | 'ok' | 'error'>('checking')
-
-  useEffect(() => {
-    supabase.auth
-      .getSession()
-      .then(() => setSupabaseStatus('ok'))
-      .catch(() => setSupabaseStatus('error'))
-  }, [])
-
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center">
-      <h1 className="text-2xl font-bold text-primary-700">{strings.app.name}</h1>
-      <p className="text-text-secondary">{strings.app.tagline}</p>
-      <div className="rounded-card bg-surface-card px-5 py-4 shadow-sm">
-        <p className="text-sm text-text-muted">
-          Supabase 연결 상태:{' '}
-          {supabaseStatus === 'checking' && '확인 중...'}
-          {supabaseStatus === 'ok' && '정상'}
-          {supabaseStatus === 'error' && '연결 실패'}
-        </p>
-      </div>
-      <p className="text-xs text-text-muted">{strings.common.medicalDisclaimer}</p>
-    </main>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <HomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/symptoms/new"
+            element={
+              <ProtectedRoute>
+                <SymptomNewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/medications/new"
+            element={
+              <ProtectedRoute>
+                <MedicationNewPage />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 
