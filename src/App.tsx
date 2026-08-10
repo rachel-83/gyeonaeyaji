@@ -1,7 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
-import { AuthProvider } from './context/AuthContext'
-import { ProtectedRoute } from './routes/ProtectedRoute'
-import { LoginPage } from './pages/LoginPage'
+import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import { HomePage } from './pages/HomePage'
 import { SymptomNewPage } from './pages/SymptomNewPage'
 import { MedicationNewPage } from './pages/MedicationNewPage'
@@ -13,67 +10,17 @@ import { TimelinePage } from './pages/TimelinePage'
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/"
-            element={
-              <ProtectedRoute>
-                <HomePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/symptoms/new"
-            element={
-              <ProtectedRoute>
-                <SymptomNewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/medications/new"
-            element={
-              <ProtectedRoute>
-                <MedicationNewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/sleep/new"
-            element={
-              <ProtectedRoute>
-                <SleepNewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mood/new"
-            element={
-              <ProtectedRoute>
-                <MoodNewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/meals/new"
-            element={
-              <ProtectedRoute>
-                <MealNewPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/timeline"
-            element={
-              <ProtectedRoute>
-                <TimelinePage />
-              </ProtectedRoute>
-            }
-          />
-        </Routes>
-      </AuthProvider>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/symptoms/new" element={<SymptomNewPage />} />
+        <Route path="/medications/new" element={<MedicationNewPage />} />
+        <Route path="/sleep/new" element={<SleepNewPage />} />
+        <Route path="/mood/new" element={<MoodNewPage />} />
+        <Route path="/meals/new" element={<MealNewPage />} />
+        <Route path="/timeline" element={<TimelinePage />} />
+        <Route path="/login" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   )
 }

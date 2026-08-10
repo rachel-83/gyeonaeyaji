@@ -12,18 +12,6 @@ export const strings = {
     save: '저장',
     cancel: '취소',
   },
-  auth: {
-    loginTitle: '로그인',
-    signupTitle: '회원가입',
-    email: '이메일',
-    password: '비밀번호',
-    loginButton: '로그인',
-    signupButton: '회원가입',
-    switchToSignup: '계정이 없으신가요? 회원가입',
-    switchToLogin: '이미 계정이 있으신가요? 로그인',
-    signupSuccessNeedsConfirm: '가입 확인 메일을 보냈어요. 메일함을 확인해주세요.',
-    logout: '로그아웃',
-  },
   symptom: {
     newTitle: '증상 기록',
     bodyPartLabel: '어디가 아프세요?',

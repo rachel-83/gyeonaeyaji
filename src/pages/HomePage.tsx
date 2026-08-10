@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
 import { strings } from '../strings/strings.ko'
 import { Card } from '../components/Card'
 import { listOpenSymptoms, endSymptom, type SymptomEpisode } from '../lib/api/symptoms'
@@ -41,7 +40,6 @@ function sleepDuration(sleep: SleepLog) {
 }
 
 export function HomePage() {
-  const { signOut } = useAuth()
   const [symptoms, setSymptoms] = useState<SymptomEpisode[]>([])
   const [medications, setMedications] = useState<Medication[]>([])
   const [todayDoses, setTodayDoses] = useState<DoseLog[]>([])
@@ -98,14 +96,9 @@ export function HomePage() {
     <main className="min-h-screen flex flex-col gap-4 px-5 py-6">
       <header className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-primary-700">{strings.home.title}</h1>
-        <div className="flex items-center gap-3">
-          <Link to="/timeline" className="text-sm text-text-secondary underline">
-            {strings.home.viewTimeline}
-          </Link>
-          <button className="text-sm text-text-secondary underline" onClick={signOut}>
-            {strings.auth.logout}
-          </button>
-        </div>
+        <Link to="/timeline" className="text-sm text-text-secondary underline">
+          {strings.home.viewTimeline}
+        </Link>
       </header>
 
       {!loading && !hasAnyData && (
